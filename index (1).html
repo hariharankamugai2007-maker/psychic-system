@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Random Even Dice</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+    padding: 40px;
+}
+
+/* Container */
+.dice-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Clickable die */
+.die-wrapper {
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* The single die */
+.die {
+    width: 160px;
+    height: 160px;
+
+    background: white;
+
+    border: 5px solid #222;
+    border-radius: 25px;
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+
+    padding: 15px;
+    box-sizing: border-box;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* Dots */
+.dot {
+    width: 28px;
+    height: 28px;
+
+    background: #111;
+
+    border-radius: 50%;
+
+    align-self: center;
+    justify-self: center;
+}
+
+/* Number below die */
+.number {
+    margin-top: 15px;
+
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* Rolling animation */
+.rolling {
+    animation: roll 0.12s linear infinite;
+}
+
+@keyframes roll {
+
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    25% {
+        transform: rotate(-15deg) scale(1.05);
+    }
+
+    50% {
+        transform: rotate(15deg) scale(1.1);
+    }
+
+    75% {
+        transform: rotate(-15deg) scale(1.05);
+    }
+
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Random Even Number Dice</h1>
+
+<div class="dice-container">
+
+    <!-- ONLY ONE DIE -->
+    <div class="die-wrapper" id="dieWrapper">
+
+        <div class="die" id="die"></div>
+
+        <div class="number" id="number">0</div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/*
+    Possible results.
+
+    The die can ONLY stop at:
+    0, 2, 4, 6 or 8.
+*/
+
+const numbers = [0, 2, 4, 6, 8];
+
+
+/*
+    Dot positions on the 3 × 3 grid.
+*/
+
+const positions = {
+
+    0: [],
+
+    2: [
+        0, 8
+    ],
+
+    4: [
+        0, 2, 6, 8
+    ],
+
+    6: [
+        0, 2, 3, 5, 6, 8
+    ],
+
+    8: [
+        0, 1, 2, 3,
+        5, 6, 7, 8
+    ]
+
+};
+
+
+/*
+    Get the die and number elements.
+*/
+
+const die = document.getElementById("die");
+
+const numberDisplay = document.getElementById("number");
+
+const dieWrapper = document.getElementById("dieWrapper");
+
+
+/*
+    Draw a number on the die.
+*/
+
+function drawDie(number) {
+
+    // Remove old dots
+    die.innerHTML = "";
+
+
+    // Create 9 positions
+    for (let i = 0; i < 9; i++) {
+
+        const cell = document.createElement("div");
+
+
+        // Add a dot if required
+        if (positions[number].includes(i)) {
+
+            const dot = document.createElement("div");
+
+            dot.className = "dot";
+
+            cell.appendChild(dot);
+        }
+
+
+        die.appendChild(cell);
+    }
+}
+
+
+/*
+    Get a random even number.
+*/
+
+function getRandomNumber() {
+
+    const randomIndex =
+        Math.floor(Math.random() * numbers.length);
+
+    return numbers[randomIndex];
+}
+
+
+/*
+    Roll the ONE die.
+*/
+
+function rollDie() {
+
+    // Prevent double tapping while rolling
+    if (die.dataset.rolling === "true") {
+        return;
+    }
+
+    die.dataset.rolling = "true";
+
+
+    // Start rolling animation
+    die.classList.add("rolling");
+
+
+    /*
+        Change the number rapidly
+        while the die is rolling.
+    */
+
+    let elapsed = 0;
+
+    const rollAnimation = setInterval(function() {
+
+        // Pick random number
+        const randomNumber = getRandomNumber();
+
+        // Display it
+        drawDie(randomNumber);
+
+        numberDisplay.textContent = randomNumber;
+
+
+        elapsed += 100;
+
+
+        /*
+            Stop after 1 second.
+        */
+
+        if (elapsed >= 1000) {
+
+            clearInterval(rollAnimation);
+
+
+            /*
+                FINAL result is also RANDOM.
+            */
+
+            const finalNumber = getRandomNumber();
+
+
+            drawDie(finalNumber);
+
+            numberDisplay.textContent = finalNumber;
+
+
+            // Stop animation
+            die.classList.remove("rolling");
+
+            die.dataset.rolling = "false";
+        }
+
+    }, 100);
+}
+
+
+/*
+    Touch or click the die to roll it.
+*/
+
+dieWrapper.addEventListener("click", rollDie);
+
+
+/*
+    Show 0 when page first opens.
+*/
+
+drawDie(0);
+
+</script>
+
+</body>
+</html>
